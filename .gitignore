@@ -1,0 +1,17 @@
+# Rails
+motor_quantico/log/*.log
+motor_quantico/tmp/
+motor_quantico/db/*.sqlite3
+motor_quantico/public/assets
+.env
+
+# Python
+**/__pycache__/
+**/*.pyc
+projeto_cadeias_aromaticas/data/silver/
+projeto_cadeias_aromaticas/data/gold/
+# Mantemos o data/bronze/raw_atlas.parquet como amostra se quiser
+
+# Sistema
+.DS_Store
+.anaconda/
