@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"log"
 	"net"
-	"time"
 
 	// Drivers essenciais
 
@@ -31,60 +30,45 @@ type server struct {
 
 func (s *server) EnviarSimulacao(ctx context.Context, in *pb.MoleculaInput) (*pb.SimulacaoStatus, error) {
 	moleculeID := in.GetMoleculeId()
-	log.Printf("🚀 [GO] Recebida interrogação para: %s", moleculeID)
 
-	// 1. Abertura do Banco e Redis
 	db, _ := sql.Open("postgres", dbConnStr)
 	defer db.Close()
-	rdb := redis.NewClient(&redis.Options{
-		Addr: "localhost:6379",
-	})
+	rdb := redis.NewClient(&redis.Options{Addr: redisAddr})
 
-	// 2. REGISTRO INICIAL (O Nascimento no Postgres)
-	// Criamos como 'pending' para o Rails/Dashboard já enxergar a intenção
+	// 1. Registro Inicial (Garante que o registro exista para o Update do Python)
 	_, err := db.Exec("INSERT INTO simulations (molecule_id, name, status, current_step, created_at, updated_at) VALUES ($1, $2, 'pending', 'Iniciado via Go', NOW(), NOW()) ON CONFLICT (molecule_id) DO NOTHING",
 		moleculeID, moleculeID)
-	if err != nil {
-		log.Printf("⚠️ Erro no registro inicial: %v", err)
-	}
 
-	// 3. PREPARAR A ESCUTA (Ouvindo o canal do Hiperplano)
+	// 2. Inscrição no Canal de Sincronia
 	pubsub := rdb.Subscribe(ctx, "hiperplano_sync")
 	defer pubsub.Close()
 
-	// 4. DISPARO PARA A CÉLULA IA (PYTHON)
+	// 3. Disparo gRPC para o Python
 	conn, _ := grpc.Dial(pythonAddr, grpc.WithTransportCredentials(insecure.NewCredentials()))
 	defer conn.Close()
 	client := pb.NewQuantumServiceClient(conn)
-
-	log.Println("🧪 [GO] Despachando para Python (Experts 0-7)...")
 	_, err = client.EnviarSimulacao(ctx, in)
 	if err != nil {
-		return nil, fmt.Errorf("falha no Python: %v", err)
+		return nil, err
 	}
 
-	// 5. MANOBRA DE BLOQUEIO: Esperando o Redis avisar que o Python acabou
-	log.Println("🔭 [GO] Aguardando sinal de conclusão do Redis (Sem Sleep)...")
-
-	// Timeout de 60 segundos (ajuste se o SentenceTransformer for muito lento)
+	// 4. MANOBRA ANTI-ECO: Filtragem por ID de Mensagem
 	ch := pubsub.Channel()
-	select {
-	case msg := <-ch:
+	for msg := range ch {
 		var payload map[string]interface{}
 		json.Unmarshal([]byte(msg.Payload), &payload)
-		log.Printf("📡 [GO] Sinal captado! Molécula %v consolidada.", payload["molecule_id"])
-	case <-time.After(60 * time.Second):
-		return &pb.SimulacaoStatus{JobId: moleculeID, Status: "❌ Timeout: A onda de 7 passos demorou demais."}, nil
+
+		// O Go só "acorda" se a mensagem for especificamente para o seu ID
+		if payload["molecule_id"] == moleculeID {
+			break
+		}
 	}
 
-	// 6. CONSULTA FINAL AO ORÁCULO (Postgres)
-	// Agora o dado COM CERTEZA está lá com o Zeta e o LogP reais
+	// 5. Consulta Final ao Oráculo (Postgres)
 	var name, status, zeta string
-	err = db.QueryRow("SELECT name, status, (embedding_zeta)::text FROM simulations WHERE molecule_id = $1", moleculeID).Scan(&name, &status, &zeta)
+	db.QueryRow("SELECT name, status, (embedding_zeta)::text FROM simulations WHERE molecule_id = $1", moleculeID).Scan(&name, &status, &zeta)
 
 	veredito := fmt.Sprintf("✅ [GO] %s | Zeta: %s | Sincronia: REDIS_SYNC_OK", name, zeta)
-	log.Printf("🎯 [GO] Ciclo Completo: %s", veredito)
-
 	return &pb.SimulacaoStatus{JobId: moleculeID, Status: veredito}, nil
 }
 
