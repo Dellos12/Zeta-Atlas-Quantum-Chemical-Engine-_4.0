@@ -10,12 +10,23 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_16_194631) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_18_055338) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
 
-# Could not dump table "simulations" because of following StandardError
-#   Unknown type 'vector' for column 'embedding_faces'
-
+  create_table "simulations", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "current_step"
+    t.vector "embedding_faces"
+    t.vector "embedding_zeta"
+    t.datetime "ended_at"
+    t.jsonb "metadata"
+    t.string "molecule_id"
+    t.string "name"
+    t.datetime "started_at"
+    t.string "status"
+    t.datetime "updated_at", null: false
+    t.index ["molecule_id"], name: "index_simulations_on_molecule_id"
+  end
 end

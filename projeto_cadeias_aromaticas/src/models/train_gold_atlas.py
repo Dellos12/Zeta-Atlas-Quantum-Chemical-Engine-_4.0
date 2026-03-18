@@ -1,3 +1,4 @@
+
 import mxnet as mx
 from mxnet import gluon, nd, autograd
 import pandas as pd
@@ -11,7 +12,7 @@ def send_telemetry(step, progress, message, data=None):
     print(f"[TELEMETRY] {json.dumps(payload)}")
     sys.stdout.flush()
 
-# Definindo a Rede Neural do Hiperplano (Sintaxe MXNet 1.5.x)
+# A Rede Neural do Hiperplano (Redução de 4 para 2 dimensões)
 def build_net():
     net = gluon.nn.Sequential()
     with net.name_scope():
@@ -21,51 +22,62 @@ def build_net():
     return net
 
 def run():
-    send_telemetry("Passo 6", 10, "🧠 [Gold Atlas] Fusão de Faces via MXNet 1.5.1 Engine...")
+    send_telemetry("Passo 6", 10, "🧠 [Gold Atlas] Colapsando Tensores para o Ponto Zero (MXNet)...")
     
+    # 1. CARGA DA CAMADA TERMODINÂMICA (Silver)
     path_thermal = 'data/silver/thermodynamics/thermal_data.parquet'
     if not os.path.exists(path_thermal):
-        send_telemetry("Erro", 0, "❌ Falha: Dados Silver não encontrados.")
+        send_telemetry("Erro", 0, "❌ Ruptura: Dados Silver não localizados.")
         return
 
-    # CARGA VIA PANDAS (O retorno da flexibilidade)
+    # Carga via Pandas para garantir a herança de Eletronegatividade e LogP
     df = pd.read_parquet(path_thermal)
     
-    # Seleção das 4 Faces Físicas
+    # Seleção das 4 Faces Físicas que o Go e o Rails conhecem
+    # [Valencia_Pi, Curvatura_Ricci, Energia_Ressonancia, Energia_Gibbs]
     features = df[['valencia_pi', 'curvatura_ricci', 'energia_ressonancia', 'energia_gibbs']].values
     
-    # Conversão para NDArray MXNet
-    inputs = nd.array(features, dtype='float32')
+    # --- MANOBRA DE CALIBRAÇÃO (ZETA-ZERO) ---
+    # Vetor Sagrado do Benzeno (O Equilíbrio Perfeito)
+    # Se a molécula for o Benzeno, o resultado desta subtração tende a ZERO
+    vetor_ideal = np.array([0.25, 0.15, 36.0, 10.0], dtype='float32')
+    
+    # Normalização: Medimos apenas o DESVIO em relação ao ideal
+    inputs_norm = nd.array(features - vetor_ideal, dtype='float32')
 
     # Inicialização do Modelo (Cerne do Hiperplano)
     net = build_net()
     net.initialize(mx.init.Xavier(), ctx=mx.cpu())
 
-    # Inferência: O Colapso dos Tensores
+    # 2. INFERÊNCIA: O Colapso dos Tensores
     with autograd.predict_mode():
-        outputs = net(inputs)
+        outputs = net(inputs_norm)
     
     res = outputs.asnumpy()
+    zeta_real = float(res[0, 0])
+    ruido_real = float(res[0, 1])
 
-    # Consolidação dos Resultados no DataFrame
-    df['zeta'] = res[:, 0]
-    df['ruido'] = res[:, 1]
-    df['identidade_final'] = df['zeta'].apply(lambda x: "CERNE_ESTÁVEL" if abs(x) < 0.05 else "ANÁLOGO")
+    # 3. INSPEÇÃO VISUAL NO TERMINAL DO PYTHON
+    print("\n" + "="*40)
+    print(f"📊 [INSPEÇÃO ZETA]  Valor: {zeta_real:.6f}")
+    print(f"📉 [INSPEÇÃO RUÍDO] Valor: {ruido_real:.6f}")
+    print(f"🆔 [MOLECULE_ID]   ID: {df['molecule_id'].iloc[0]}")
+    print("="*40 + "\n")
 
-    # Salvamento Gold
+    # Consolidação dos Resultados
+    df['zeta'] = zeta_real
+    df['ruido'] = ruido_real
+    df['status_hiperplano'] = "ESTÁVEL" if abs(zeta_real) < 0.05 else "VARIAÇÃO"
+
+    # 4. SALVAMENTO GOLD (Fim da Linha para o Go/Rails)
     os.makedirs('data/gold', exist_ok=True)
     df.to_parquet('data/gold/atlas_final.parquet', index=False)
 
-    # Telemetria rica para o Oráculo (Rails)
-    send_telemetry("Passo 6", 100, "✅ Atlas Gold consolidado com sucesso.", {
-        "benzeno_stability": res.tolist(),
-        "mean_zeta": float(res[:, 0].mean()),
-        "valencia_pi": float(df['valencia_pi'].iloc[0]),
-        "curvatura_ricci": float(df['curvatura_ricci'].iloc[0]),
-        "energia_ressonancia": float(df['energia_ressonancia'].iloc[0]),
-        "energia_gibbs": float(df['energia_gibbs'].iloc[0])
+    send_telemetry("Passo 6", 100, "✅ Zeta-Zero consolidado no Hiperplano.", {
+        "zeta": zeta_real,
+        "ruido": ruido_real,
+        "molecule_id": df['molecule_id'].iloc[0]
     })
 
 if __name__ == "__main__":
     run()
-

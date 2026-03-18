@@ -24,17 +24,21 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x10telemetria.proto\x12\ntelemetria\"3\n\nTensorSeno\x12\r\n\x05vetor\x18\x01 \x03(\x02\x12\x16\n\x0emeta_gramatica\x18\x02 \x01(\t\"\x90\x01\n\rTensorCosseno\x12\x13\n\x0bmolecule_id\x18\x01 \x01(\t\x12\x15\n\rvetor_materia\x18\x02 \x03(\x02\x12\x0c\n\x04zeta\x18\x03 \x01(\x02\x12\x1a\n\x12\x61ngulo_interseccao\x18\x04 \x01(\x02\x12\x17\n\x0fricci_curvatura\x18\x05 \x01(\x02\x12\x10\n\x08\x65vocacao\x18\x06 \x01(\t2^\n\x0eOraculoService\x12L\n\x15InterseccaoGeometrica\x12\x16.telemetria.TensorSeno\x1a\x19.telemetria.TensorCosseno\"\x00\x62\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x10telemetria.proto\x12\x08\x62io_chem\"F\n\rMoleculaInput\x12\x13\n\x0bmolecule_id\x18\x01 \x01(\t\x12\x0e\n\x06smiles\x18\x02 \x01(\t\x12\x10\n\x08\x65scala_x\x18\x03 \x01(\x02\"|\n\x0eTelemetriaData\x12\x0c\n\x04step\x18\x01 \x01(\t\x12\x10\n\x08progress\x18\x02 \x01(\x05\x12\r\n\x05ricci\x18\x03 \x01(\x02\x12\x13\n\x0bressonancia\x18\x04 \x01(\x02\x12\r\n\x05gibbs\x18\x05 \x01(\x02\x12\x17\n\x0f\x65mbedding_faces\x18\x06 \x03(\x02\"1\n\x0fSimulacaoStatus\x12\x0e\n\x06job_id\x18\x01 \x01(\t\x12\x0e\n\x06status\x18\x02 \x01(\t\"\x1f\n\rStreamRequest\x12\x0e\n\x06job_id\x18\x01 \x01(\t2\xa3\x01\n\x0eQuantumService\x12\x45\n\x0f\x45nviarSimulacao\x12\x17.bio_chem.MoleculaInput\x1a\x19.bio_chem.SimulacaoStatus\x12J\n\x13MonitorarHiperplano\x12\x17.bio_chem.StreamRequest\x1a\x18.bio_chem.TelemetriaData0\x01\x62\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
 _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'telemetria_pb2', _globals)
 if not _descriptor._USE_C_DESCRIPTORS:
   DESCRIPTOR._loaded_options = None
-  _globals['_TENSORSENO']._serialized_start=32
-  _globals['_TENSORSENO']._serialized_end=83
-  _globals['_TENSORCOSSENO']._serialized_start=86
-  _globals['_TENSORCOSSENO']._serialized_end=230
-  _globals['_ORACULOSERVICE']._serialized_start=232
-  _globals['_ORACULOSERVICE']._serialized_end=326
+  _globals['_MOLECULAINPUT']._serialized_start=30
+  _globals['_MOLECULAINPUT']._serialized_end=100
+  _globals['_TELEMETRIADATA']._serialized_start=102
+  _globals['_TELEMETRIADATA']._serialized_end=226
+  _globals['_SIMULACAOSTATUS']._serialized_start=228
+  _globals['_SIMULACAOSTATUS']._serialized_end=277
+  _globals['_STREAMREQUEST']._serialized_start=279
+  _globals['_STREAMREQUEST']._serialized_end=310
+  _globals['_QUANTUMSERVICE']._serialized_start=313
+  _globals['_QUANTUMSERVICE']._serialized_end=476
 # @@protoc_insertion_point(module_scope)

@@ -25,8 +25,8 @@ if _version_not_supported:
     )
 
 
-class OraculoServiceStub(object):
-    """Servico de Sintonizacao de Fase entre Linguagem e Materia
+class QuantumServiceStub(object):
+    """O Go expõe este serviço para o navegador (gRPC-Web)
     """
 
     def __init__(self, channel):
@@ -35,46 +35,61 @@ class OraculoServiceStub(object):
         Args:
             channel: A grpc.Channel.
         """
-        self.InterseccaoGeometrica = channel.unary_unary(
-                '/telemetria.OraculoService/InterseccaoGeometrica',
-                request_serializer=telemetria__pb2.TensorSeno.SerializeToString,
-                response_deserializer=telemetria__pb2.TensorCosseno.FromString,
+        self.EnviarSimulacao = channel.unary_unary(
+                '/bio_chem.QuantumService/EnviarSimulacao',
+                request_serializer=telemetria__pb2.MoleculaInput.SerializeToString,
+                response_deserializer=telemetria__pb2.SimulacaoStatus.FromString,
+                _registered_method=True)
+        self.MonitorarHiperplano = channel.unary_stream(
+                '/bio_chem.QuantumService/MonitorarHiperplano',
+                request_serializer=telemetria__pb2.StreamRequest.SerializeToString,
+                response_deserializer=telemetria__pb2.TelemetriaData.FromString,
                 _registered_method=True)
 
 
-class OraculoServiceServicer(object):
-    """Servico de Sintonizacao de Fase entre Linguagem e Materia
+class QuantumServiceServicer(object):
+    """O Go expõe este serviço para o navegador (gRPC-Web)
     """
 
-    def InterseccaoGeometrica(self, request, context):
-        """RPC: Recebe o Tensor da Linguagem (Seno) e devolve o Tensor da Materia (Cosseno)
-        """
+    def EnviarSimulacao(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def MonitorarHiperplano(self, request, context):
+        """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
 
-def add_OraculoServiceServicer_to_server(servicer, server):
+def add_QuantumServiceServicer_to_server(servicer, server):
     rpc_method_handlers = {
-            'InterseccaoGeometrica': grpc.unary_unary_rpc_method_handler(
-                    servicer.InterseccaoGeometrica,
-                    request_deserializer=telemetria__pb2.TensorSeno.FromString,
-                    response_serializer=telemetria__pb2.TensorCosseno.SerializeToString,
+            'EnviarSimulacao': grpc.unary_unary_rpc_method_handler(
+                    servicer.EnviarSimulacao,
+                    request_deserializer=telemetria__pb2.MoleculaInput.FromString,
+                    response_serializer=telemetria__pb2.SimulacaoStatus.SerializeToString,
+            ),
+            'MonitorarHiperplano': grpc.unary_stream_rpc_method_handler(
+                    servicer.MonitorarHiperplano,
+                    request_deserializer=telemetria__pb2.StreamRequest.FromString,
+                    response_serializer=telemetria__pb2.TelemetriaData.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
-            'telemetria.OraculoService', rpc_method_handlers)
+            'bio_chem.QuantumService', rpc_method_handlers)
     server.add_generic_rpc_handlers((generic_handler,))
-    server.add_registered_method_handlers('telemetria.OraculoService', rpc_method_handlers)
+    server.add_registered_method_handlers('bio_chem.QuantumService', rpc_method_handlers)
 
 
  # This class is part of an EXPERIMENTAL API.
-class OraculoService(object):
-    """Servico de Sintonizacao de Fase entre Linguagem e Materia
+class QuantumService(object):
+    """O Go expõe este serviço para o navegador (gRPC-Web)
     """
 
     @staticmethod
-    def InterseccaoGeometrica(request,
+    def EnviarSimulacao(request,
             target,
             options=(),
             channel_credentials=None,
@@ -87,9 +102,36 @@ class OraculoService(object):
         return grpc.experimental.unary_unary(
             request,
             target,
-            '/telemetria.OraculoService/InterseccaoGeometrica',
-            telemetria__pb2.TensorSeno.SerializeToString,
-            telemetria__pb2.TensorCosseno.FromString,
+            '/bio_chem.QuantumService/EnviarSimulacao',
+            telemetria__pb2.MoleculaInput.SerializeToString,
+            telemetria__pb2.SimulacaoStatus.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def MonitorarHiperplano(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_stream(
+            request,
+            target,
+            '/bio_chem.QuantumService/MonitorarHiperplano',
+            telemetria__pb2.StreamRequest.SerializeToString,
+            telemetria__pb2.TelemetriaData.FromString,
             options,
             channel_credentials,
             insecure,

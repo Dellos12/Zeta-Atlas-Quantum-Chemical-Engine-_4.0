@@ -1,17 +1,46 @@
-# Rails
-motor_quantico/log/*.log
-motor_quantico/tmp/
+# --- Ruby on Rails (motor_quantico) ---
+motor_quantico/log/*
+motor_quantico/tmp/*
 motor_quantico/db/*.sqlite3
-motor_quantico/public/assets
+motor_quantico/db/*.sqlite3-journal
+motor_quantico/node_modules/
+motor_quantico/.bundle/
+motor_quantico/config/master.key
+motor_quantico/config/credentials/*.key
+
+# --- Python (Estrutura Raiz/Src) ---
+__pycache__/
+**/*/__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
 .env
 
-# Python
-**/__pycache__/
-**/*.pyc
-projeto_cadeias_aromaticas/data/silver/
-projeto_cadeias_aromaticas/data/gold/
-# Mantemos o data/bronze/raw_atlas.parquet como amostra se quiser
+# --- Docker & Databases ---
+postgres_data/
+redis_data/
+*.rdb
+*.aof
+*.manifest
+
+
+# --- Dados e Arquivos Binários (Pesados) ---
+# Ignora toda a pasta data e arquivos específicos de dados
+
+*.parquet
+*.pkl
+*.csv
+*.proto
+
+# --- Sistema e IDEs ---
+.DS_Store
+.vscode/
+.idea/
+
 
 # Sistema
-.DS_Store
+
 .anaconda/
+
+

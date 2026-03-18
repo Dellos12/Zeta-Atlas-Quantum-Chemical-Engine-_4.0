@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  # BANCO DE DADOS (Espaço)
+  db:
+    image: ankane/pgvector:latest
+    container_name: motor_quantico_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: senha_quanti_ca
+      POSTGRES_DB: motor_quantico_development
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./postgres_data:/var/lib/postgresql/data
+    restart: always
+
+  # REDIS (Tempo/Sincronia)
+  redis:
+    image: redis:7-alpine
+    container_name: motor_quantico_redis
+    ports:
+      - "6379:6379"
+    restart: always
+
+  # ENVOY (A Portaria gRPC-Web)
+  envoy:
+    image: envoyproxy/envoy:v1.30-latest
+    container_name: motor_quantico_envoy
+    volumes:
+      - ./envoy.yaml:/etc/envoy/envoy.yaml
+    ports:
+      - "8080:8080" # Entrada do grpcurl
+      - "9901:9901" # Admin do Envoy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - redis
+      - db
+    restart: always
+
+volumes:
+  postgres_data:
+

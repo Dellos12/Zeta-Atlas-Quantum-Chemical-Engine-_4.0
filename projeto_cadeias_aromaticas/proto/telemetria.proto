@@ -1,26 +1,35 @@
 
 syntax = "proto3";
+package bio_chem;
 
-package telemetria;
+option go_package = "motor_quantico/proto";
 
-// Servico de Sintonizacao de Fase entre Linguagem e Materia
-service OraculoService {
-  // RPC: Recebe o Tensor da Linguagem (Seno) e devolve o Tensor da Materia (Cosseno)
-  rpc InterseccaoGeometrica (TensorSeno) returns (TensorCosseno) {}
+// O Go expõe este serviço para o navegador (gRPC-Web)
+service QuantumService {
+  rpc EnviarSimulacao(MoleculaInput) returns (SimulacaoStatus);
+  rpc MonitorarHiperplano(StreamRequest) returns (stream TelemetriaData);
 }
 
-// A ONDA (Seno da Linguagem) - Vetor de 384 dimensoes
-message TensorSeno {
-  repeated float vetor = 1;      // O angulo da intencao semantica
-  string meta_gramatica = 2;     // Instrucao de curvatura (ex: deste, orto)
+message MoleculaInput {
+  string molecule_id = 1;
+  string smiles = 2;
+  float escala_x = 3; // Sua variação geométrica elástica
 }
 
-// A MATERIA (Cosseno da Materia) - Resposta do Hiperplano
-message TensorCosseno {
-  string molecule_id = 1;        // Ancora no Atlas Gold
-  repeated float vetor_materia = 2; // O estado vibracional da molecula
-  float zeta = 3;                // Desvio da Geodesica no espaco Tanh
-  float angulo_interseccao = 4;  // Produto escalar (Interseccao X)
-  float ricci_curvatura = 5;     // Metrica nao-euclidiana do ponto
-  string evocacao = 6;           // Nomenclatura (ORTO, META, PARA)
+message TelemetriaData {
+  string step = 1;
+  int32 progress = 2;
+  float ricci = 3;
+  float ressonancia = 4;
+  float gibbs = 5;
+  repeated float embedding_faces = 6; // O tensor [V, R, Res, G]
+}
+
+message SimulacaoStatus {
+  string job_id = 1;
+  string status = 2;
+}
+
+message StreamRequest {
+  string job_id = 1;
 }
